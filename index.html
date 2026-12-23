@@ -441,7 +441,7 @@ const music = {
     if (!this.bus) { this.bus = ac.createGain(); this.bus.connect(ac.destination); this.noise = ac.createBuffer(1, 2205, 44100); const d = this.noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
     this.beat = BEATS - 1.25; this.i = SCORE.findIndex(n => n.b >= this.beat); this.at = ac.currentTime + .1; // с затакта
   },
-  level(v) { if (this.bus) this.bus.gain.setTargetAtTime(sound ? v : 0, ac.currentTime, .06); },
+  level(v) { if (this.bus) this.bus.gain.setTargetAtTime(sound ? v * 1.8 : 0, ac.currentTime, .06); },
   tick(bpm) { // ставим в очередь ноты на 0,2 с вперёд
     if (!this.bus) return;
     for (let guard = 0; guard < 40; guard++) {
@@ -464,7 +464,6 @@ const music = {
 // ─── Отправка результата в Яндекс Форму ───────────────────────
 // Адрес формы задан в самом начале файла (FORM_URL). Идентификаторы полей ниже
 // должны совпадать с «Идентификатором вопроса» в настройках формы.
-const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { } } };
 const formBase = (String(FORM_URL).match(/https:\/\/forms\.yandex\.(ru|com)\/[^\s"'?#]+/) || [""])[0];
 let sent = true, warned = false; // sent: ученик нажимал внутри формы
 function formParams(how) {
@@ -669,7 +668,7 @@ addEventListener("pointercancel", () => sx = null);
 $("form").onsubmit = e => {
   e.preventDefault(); player = $("who").value.trim().replace(/\s+/g, " ");
   $("whoErr").textContent = player ? "" : "Впишите имя, чтобы начать";
-  if (player) { store.set("britva-player", player); start(); } else $("who").focus();
+  if (player) { start(); } else $("who").focus();
 };
 $("other").onclick = () => leave(() => { mode = "intro"; $("end").hidden = true; $("hud").hidden = true; $("intro").hidden = false; $("who").value = ""; $("who").focus(); });
 $("again").onclick = () => leave(start); $("next").onclick = closeQuestion; $("pause").onclick = pause; $("resume").onclick = resume;
@@ -679,7 +678,9 @@ document.addEventListener("visibilitychange", () => document.hidden && pause());
 addEventListener("resize", () => { resize(); G.x = laneX(G.lane); });
 
 // ─── Запуск ───────────────────────────────────────────────────
-resize(); fresh(); $("who").value = store.get("britva-player") || "";
+resize(); fresh(); $("who").value = ""; // имя не запоминаем: за одним компьютером играют разные ученики
+try { localStorage.removeItem("britva-player"); } catch { }
+
 { // плакат на заставке
   const c = $("pcv").getContext("2d"); c.imageSmoothingEnabled = false;
   c.drawImage(portrait(0, 0), 0, 0); c.fillStyle = "#1c3a96"; c.fillRect(0, 64, 64, 40); c.fillStyle = "#4374ea"; for (let y = 64, i = 0; y < 104; y += 6, i++) for (let x = i % 2 ? -5 : 0; x < 64; x += 10) c.fillRect(x, y, 9, 5);
